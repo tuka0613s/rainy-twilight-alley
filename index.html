@@ -271,8 +271,163 @@
       font-size: 12px;
       cursor: pointer;
     }
+    #fps-pill {
+      position: fixed;
+      top: 14px;
+      left: 16px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 7px;
+      background: rgba(9, 12, 22, 0.68);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 11.5px;
+      color: #eef3fc;
+      cursor: pointer;
+      transition: border-color 0.18s ease, opacity 0.3s ease;
+    }
+    #fps-pill:hover {
+      border-color: rgba(255, 198, 128, 0.65);
+    }
+    #fps-pill.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #fps-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #5ce68a;
+      box-shadow: 0 0 6px currentColor;
+    }
+    .fps-gear {
+      opacity: 0.72;
+      font-size: 11px;
+    }
+    #perf-drawer {
+      position: fixed;
+      top: 52px;
+      left: 16px;
+      z-index: 35;
+      width: 318px;
+      max-height: calc(100vh - 76px);
+      overflow-y: auto;
+      padding: 14px 15px;
+      border-radius: 10px;
+      background: rgba(11, 15, 26, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.58);
+      font-size: 12px;
+      color: #e4eaf6;
+      display: none;
+    }
+    #perf-drawer.open {
+      display: block;
+    }
+    .perf-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .perf-header strong {
+      font-size: 12.5px;
+      color: #ffd7aa;
+      letter-spacing: 0.04em;
+    }
+    #perf-drawer-close {
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4eaf6;
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    #perf-sparkline {
+      width: 100%;
+      height: 44px;
+      border-radius: 5px;
+      display: block;
+      margin-bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    #perf-stats-detail {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 10.5px;
+      line-height: 1.45;
+      color: rgba(214, 224, 242, 0.82);
+      margin-bottom: 10px;
+    }
+    .perf-presets {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .perf-presets button {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: #dce4f4;
+      font-size: 11px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .perf-presets button.active {
+      background: rgba(255, 178, 92, 0.22);
+      border-color: rgba(255, 198, 128, 0.78);
+      color: #fff2e0;
+      font-weight: 600;
+    }
+    .perf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 11.5px;
+    }
+    .perf-row select {
+      background: rgba(20, 26, 42, 0.95);
+      color: #eef3fc;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-size: 11px;
+    }
+    .perf-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #f2a45a;
+      cursor: pointer;
+    }
+    #perf-vr-scale-note {
+      margin-top: 6px;
+      font-size: 10.5px;
+      color: rgba(255, 208, 152, 0.8);
+      line-height: 1.4;
+    }
+    #opt-reset {
+      margin-top: 10px;
+      width: 100%;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #dce4f4;
+      font-size: 11px;
+      cursor: pointer;
+    }
   </style>
-  <script type="module" crossorigin src="./assets/index-C8KsVJkD.js"></script>
+  <script type="module" crossorigin src="./assets/index-Bnk9hCnW.js"></script>
 </head>
 <body>
   <div id="app"></div>
@@ -297,9 +452,95 @@
     </div>
   </div>
 
+  <div id="fps-pill" title="クリックまたは P キーで最適化・デバッグ設定を開く">
+    <span id="fps-dot"></span>
+    <span id="fps-text">-- FPS</span>
+    <span class="fps-gear">⚙</span>
+  </div>
+
+  <div id="perf-drawer" role="region" aria-label="パフォーマンス・最適化デバッグパネル">
+    <div class="perf-header">
+      <strong>パフォーマンス・VR最適化</strong>
+      <button id="perf-drawer-close" type="button">✕</button>
+    </div>
+    <canvas id="perf-sparkline" width="286" height="44"></canvas>
+    <div id="perf-stats-detail">計測中...</div>
+
+    <div class="perf-presets">
+      <button type="button" data-perf-preset="ultra">Ultra (高品質)</button>
+      <button type="button" data-perf-preset="balanced">Balanced (標準)</button>
+      <button type="button" data-perf-preset="quest_fast">Quest Fast (軽量)</button>
+      <button type="button" data-perf-preset="max_fps">Max FPS (最軽量)</button>
+    </div>
+
+    <label class="perf-row">
+      <span>路面平面リフレクション</span>
+      <select id="opt-planar-refl">
+        <option value="full">高精細 (毎フレーム)</option>
+        <option value="throttled">省負荷 (VR 3F間引き)</option>
+        <option value="off">OFF (IBL環境反射のみ)</option>
+      </select>
+    </label>
+    <label class="perf-row">
+      <span>ベイク空キューブマップ (300倍高速)</span>
+      <input id="opt-baked-sky" type="checkbox" />
+    </label>
+    <label class="perf-row">
+      <span>静的シャドウマップ</span>
+      <input id="opt-shadows" type="checkbox" />
+    </label>
+    <label class="perf-row">
+      <span>PC HDRポストプロセス (Bloom等)</span>
+      <input id="opt-postprocess" type="checkbox" />
+    </label>
+    <label class="perf-row">
+      <span>PC 解像度上限 (DPR)</span>
+      <select id="opt-dpr">
+        <option value="1">1.0x</option>
+        <option value="1.25">1.25x</option>
+        <option value="1.5">1.5x</option>
+        <option value="2">2.0x</option>
+      </select>
+    </label>
+    <label class="perf-row">
+      <span>VR 解像度スケール (Quest)</span>
+      <select id="opt-vr-scale">
+        <option value="0.65">0.65x (最軽量)</option>
+        <option value="0.72">0.72x (Quest 2推奨)</option>
+        <option value="0.8">0.80x (Quest 3推奨)</option>
+        <option value="0.9">0.90x (高精細)</option>
+        <option value="0.95">0.95x (Ultra)</option>
+        <option value="1">1.00x (ネイティブ)</option>
+      </select>
+    </label>
+    <label class="perf-row">
+      <span>VR 固定中心窩 (Foveation)</span>
+      <select id="opt-vr-fov">
+        <option value="0">0.0 (OFF)</option>
+        <option value="0.5">0.5 (中)</option>
+        <option value="0.75">0.75 (強)</option>
+        <option value="1">1.0 (最大・推奨)</option>
+      </select>
+    </label>
+    <label class="perf-row">
+      <span>街頭小物プロップ表示</span>
+      <input id="opt-props" type="checkbox" />
+    </label>
+    <label class="perf-row">
+      <span>庭木・植栽表示</span>
+      <input id="opt-foliage" type="checkbox" />
+    </label>
+    <label class="perf-row">
+      <span>VR 左手首 FPS HUD</span>
+      <input id="opt-vr-hud" type="checkbox" />
+    </label>
+    <div id="perf-vr-scale-note"></div>
+    <button id="opt-reset" type="button">標準設定 (Balanced) に戻す</button>
+  </div>
+
   <div id="hud">
     <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 歩行 / <kbd>Shift</kbd> 早歩き / ドラッグ or クリックで視点</div>
-    <div><kbd>1</kbd>-<kbd>6</kbd> カメラ視点切替 / <kbd>B</kbd> ボディカムHUD / <kbd>M</kbd> 環境音 / <kbd>H</kbd> ヘルプ非表示</div>
+    <div><kbd>1</kbd>-<kbd>6</kbd> 視点 / <kbd>P</kbd> FPS・最適化設定 / <kbd>B</kbd> ボディカム / <kbd>M</kbd> 音 / <kbd>H</kbd> ヘルプ</div>
   </div>
 
   <button id="vr-btn" type="button" class="vr-fallback">Meta Quest VR 接続ガイド</button>
@@ -325,6 +566,8 @@
         <li>右スティック左右：30° スナップ回転</li>
         <li>右トリガー または 右スティック前倒し：テレポート移動（ハンドトラッキングのピンチにも対応）</li>
         <li>A / X ボタン：おすすめ視点プリセット（全6箇所）を巡回</li>
+        <li>B ボタン（右手）：VR内で品質プリセットをリアルタイム切替</li>
+        <li>Y ボタン（左手）：左手首の 3D FPS デバッグ HUD の表示切替</li>
       </ul>
       <button id="vr-help-close" type="button">閉じる</button>
     </div>
