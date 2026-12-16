@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23162244'/%3E%3Ccircle cx='16' cy='15' r='7' fill='%23ffb35c'/%3E%3C/svg%3E" />
+  <title>雨上がりの路地 — Rainy Twilight Alley (Three.js HDR GI)</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #0a0c14;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", sans-serif;
+      color: #e8ecf4;
+      user-select: none;
+    }
+    #app {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #loading {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: radial-gradient(circle at 50% 42%, #1a2138 0%, #090b12 100%);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+    #loading.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .loading-title {
+      font-size: 18px;
+      letter-spacing: 0.22em;
+      font-weight: 500;
+      color: #f0d7c4;
+    }
+    .loading-bar-wrap {
+      width: 240px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      border-radius: 2px;
+    }
+    #loading-bar {
+      width: 8%;
+      height: 100%;
+      background: linear-gradient(90deg, #6888c8, #f29d6b);
+      transition: width 0.2s ease;
+    }
+    #loading-status {
+      font-size: 12px;
+      color: rgba(220, 228, 244, 0.65);
+      letter-spacing: 0.08em;
+    }
+    #hud {
+      position: fixed;
+      left: 18px;
+      bottom: 16px;
+      z-index: 20;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: rgba(8, 10, 18, 0.48);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(236, 240, 248, 0.84);
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+    #hud.hidden {
+      opacity: 0;
+    }
+    #hud kbd {
+      display: inline-block;
+      padding: 0 4px;
+      margin: 0 2px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      color: #f6e0c8;
+    }
+    #bodycam-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: rgba(244, 248, 255, 0.86);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    #bodycam-overlay.active {
+      opacity: 1;
+    }
+    .bc-top-left {
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      letter-spacing: 0.1em;
+    }
+    .bc-rec-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #e64545;
+      box-shadow: 0 0 8px rgba(230, 69, 69, 0.85);
+      animation: recPulse 1.4s ease-in-out infinite;
+    }
+    @keyframes recPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+    .bc-top-right {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      text-align: right;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      line-height: 1.5;
+    }
+    #click-hint {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(10, 13, 22, 0.56);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      color: rgba(244, 236, 226, 0.9);
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+    #click-hint.hidden {
+      opacity: 0;
+    }
+    #vr-btn {
+      position: fixed;
+      right: 18px;
+      bottom: 16px;
+      z-index: 25;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 198, 128, 0.42);
+      background: linear-gradient(135deg, rgba(22, 34, 68, 0.86), rgba(46, 30, 44, 0.86));
+      backdrop-filter: blur(10px);
+      color: #fff2e0;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+      transition: transform 0.16s ease, border-color 0.2s ease, opacity 0.3s ease;
+    }
+    #vr-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 198, 128, 0.85);
+    }
+    #vr-btn.vr-fallback {
+      border-color: rgba(164, 186, 224, 0.28);
+      background: rgba(12, 16, 28, 0.68);
+      color: rgba(226, 234, 248, 0.84);
+      font-weight: 500;
+    }
+    #vr-btn.vr-active {
+      border-color: rgba(255, 120, 96, 0.7);
+      background: rgba(68, 22, 24, 0.88);
+    }
+    #vr-btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #vr-help-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(6, 8, 14, 0.72);
+      backdrop-filter: blur(8px);
+    }
+    #vr-help-modal.open {
+      display: flex;
+    }
+    .vr-help-card {
+      width: min(520px, 100%);
+      padding: 22px 24px;
+      border-radius: 12px;
+      background: rgba(16, 20, 34, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.65);
+      font-size: 13px;
+      line-height: 1.65;
+      color: #e4eaf6;
+    }
+    .vr-help-card h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #ffd7aa;
+      letter-spacing: 0.04em;
+    }
+    .vr-help-card p {
+      margin-bottom: 10px;
+      color: rgba(226, 232, 246, 0.85);
+    }
+    .vr-help-card code {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px;
+      color: #ffdfb8;
+    }
+    .vr-help-card ul {
+      margin: 8px 0 14px 18px;
+      color: rgba(226, 232, 246, 0.88);
+    }
+    .vr-help-card li {
+      margin-bottom: 4px;
+    }
+    #vr-origin-hint {
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(255, 180, 100, 0.1);
+      border: 1px solid rgba(255, 180, 100, 0.24);
+      font-size: 11.5px;
+      margin-bottom: 12px;
+    }
+    #vr-help-close {
+      padding: 7px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+  </style>
+  <script type="module" crossorigin src="./assets/index-C8KsVJkD.js"></script>
+</head>
+<body>
+  <div id="app"></div>
+
+  <div id="loading">
+    <div class="loading-title">雨上がりの夕暮れ路地</div>
+    <div class="loading-bar-wrap"><div id="loading-bar"></div></div>
+    <div id="loading-status">PBRテクスチャとHDR環境を生成中...</div>
+  </div>
+
+  <div id="click-hint">クリックまたはドラッグで視点操作 ・ WASD で歩行</div>
+
+  <div id="bodycam-overlay">
+    <div class="bc-top-left">
+      <span class="bc-rec-dot"></span>
+      <span>REC</span>
+      <span id="bc-timecode">17:48:12</span>
+    </div>
+    <div class="bc-top-right">
+      <div>BODYCAM 24MM F/2.0</div>
+      <div id="bc-exposure">EV 0.0 / ISO 1600</div>
+    </div>
+  </div>
+
+  <div id="hud">
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 歩行 / <kbd>Shift</kbd> 早歩き / ドラッグ or クリックで視点</div>
+    <div><kbd>1</kbd>-<kbd>6</kbd> カメラ視点切替 / <kbd>B</kbd> ボディカムHUD / <kbd>M</kbd> 環境音 / <kbd>H</kbd> ヘルプ非表示</div>
+  </div>
+
+  <button id="vr-btn" type="button" class="vr-fallback">Meta Quest VR 接続ガイド</button>
+
+  <div id="vr-help-modal" role="dialog" aria-modal="true" aria-label="Meta Quest VR 接続方法">
+    <div class="vr-help-card">
+      <h2>Meta Quest / WebXR VR での閲覧方法</h2>
+      <div id="vr-origin-hint"></div>
+      <p><strong>方法1: Wi-Fi 経由（HTTPS 起動）</strong></p>
+      <ul>
+        <li>PCで <code>npm run dev:vr</code> を実行（自己署名HTTPSで LAN 公開）</li>
+        <li>Meta Quest ブラウザで <code>https://&lt;PCのIPアドレス&gt;:5173/</code> を開く</li>
+        <li>証明書の警告が出たら「詳細設定 → 続行」を選び、右下の「VRで体験」を押す</li>
+      </ul>
+      <p><strong>方法2: USB 接続（adb reverse）</strong></p>
+      <ul>
+        <li>PCで <code>npm run dev</code> を実行し、<code>adb reverse tcp:5173 tcp:5173</code> を実行</li>
+        <li>Meta Quest ブラウザで <code>http://localhost:5173/</code> を開く</li>
+      </ul>
+      <p><strong>VR 内コントローラー操作</strong></p>
+      <ul>
+        <li>左スティック：スムーズ歩行（グリップ/押し込みで早歩き）</li>
+        <li>右スティック左右：30° スナップ回転</li>
+        <li>右トリガー または 右スティック前倒し：テレポート移動（ハンドトラッキングのピンチにも対応）</li>
+        <li>A / X ボタン：おすすめ視点プリセット（全6箇所）を巡回</li>
+      </ul>
+      <button id="vr-help-close" type="button">閉じる</button>
+    </div>
+  </div>
+
+</body>
+</html>
