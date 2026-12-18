@@ -102,6 +102,12 @@
       font-size: 10px;
       color: #f6e0c8;
     }
+    #hud-gamepad-line {
+      color: rgba(210, 224, 245, 0.72);
+    }
+    #hud-gamepad-line.connected {
+      color: #a8f0c0;
+    }
     #bodycam-overlay {
       position: fixed;
       inset: 0;
@@ -427,7 +433,7 @@
       cursor: pointer;
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-D0nuJNjh.js"></script>
+  <script type="module" crossorigin src="./assets/index-BVn1Timz.js"></script>
 </head>
 <body>
   <div id="app"></div>
@@ -541,6 +547,7 @@
   <div id="hud">
     <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 歩行 / <kbd>Shift</kbd> 早歩き / ドラッグ or クリックで視点</div>
     <div><kbd>1</kbd>-<kbd>6</kbd> 視点 / <kbd>P</kbd> FPS・最適化設定 / <kbd>B</kbd> ボディカム / <kbd>M</kbd> 音 / <kbd>H</kbd> ヘルプ</div>
+    <div id="hud-gamepad-line">Xbox等コントローラー: <kbd>L</kbd>歩行 / <kbd>R</kbd>視点 / <kbd>LB</kbd><kbd>RT</kbd>早歩き / <kbd>RB</kbd>視点切替 / <kbd>Menu</kbd>最適化</div>
   </div>
 
   <button id="vr-btn" type="button" class="vr-fallback">Meta Quest VR 接続ガイド</button>
