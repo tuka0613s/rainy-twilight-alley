@@ -108,6 +108,68 @@
     #hud-gamepad-line.connected {
       color: #a8f0c0;
     }
+    #wire-reticle {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 18;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.25s ease;
+    }
+    #wire-reticle.hidden {
+      opacity: 0;
+    }
+    .wr-ring {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .wr-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.72);
+    }
+    #wire-reticle.in-range .wr-ring {
+      transform: scale(1.38);
+      border-color: rgba(162, 218, 255, 0.92);
+      box-shadow: 0 0 10px rgba(140, 210, 255, 0.55);
+    }
+    #wire-reticle.latched .wr-ring {
+      transform: scale(1.15);
+      border-color: rgba(255, 186, 98, 0.96);
+      box-shadow: 0 0 12px rgba(255, 168, 72, 0.72);
+    }
+    #wire-reticle.latched .wr-dot {
+      background: #ffd494;
+    }
+    .wr-tension-wrap {
+      width: 44px;
+      height: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.18);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    #wire-reticle.latched .wr-tension-wrap {
+      opacity: 1;
+    }
+    #wr-tension-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #b8dcff, #ffb454, #ff6440);
+    }
     #bodycam-overlay {
       position: fixed;
       inset: 0;
@@ -433,7 +495,7 @@
       cursor: pointer;
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-BVn1Timz.js"></script>
+  <script type="module" crossorigin src="./assets/index-4VGLdkq1.js"></script>
 </head>
 <body>
   <div id="app"></div>
@@ -544,10 +606,15 @@
     <button id="opt-reset" type="button">標準設定 (Balanced) に戻す</button>
   </div>
 
+  <div id="wire-reticle">
+    <div class="wr-ring"><div class="wr-dot"></div></div>
+    <div class="wr-tension-wrap"><div id="wr-tension-bar"></div></div>
+  </div>
+
   <div id="hud">
-    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 歩行 / <kbd>Shift</kbd> 早歩き / ドラッグ or クリックで視点</div>
-    <div><kbd>1</kbd>-<kbd>6</kbd> 視点 / <kbd>P</kbd> FPS・最適化設定 / <kbd>B</kbd> ボディカム / <kbd>M</kbd> 音 / <kbd>H</kbd> ヘルプ</div>
-    <div id="hud-gamepad-line">Xbox等コントローラー: <kbd>L</kbd>歩行 / <kbd>R</kbd>視点 / <kbd>LB</kbd><kbd>RT</kbd>早歩き / <kbd>RB</kbd>視点切替 / <kbd>Menu</kbd>最適化</div>
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 歩行 / <kbd>Space</kbd> ジャンプ＆離脱 / <kbd>右クリック</kbd>・<kbd>F</kbd> ワイヤー（<kbd>Shift</kbd><kbd>E</kbd>巻取・<kbd>Q</kbd>伸ばす）</div>
+    <div><kbd>1</kbd>-<kbd>6</kbd> 視点 / <kbd>P</kbd> FPS・最適化 / <kbd>B</kbd> ボディカム / <kbd>M</kbd> 音 / <kbd>H</kbd> ヘルプ</div>
+    <div id="hud-gamepad-line">Xbox等: <kbd>L</kbd>移動 / <kbd>R</kbd>視点 / <kbd>A</kbd>ジャンプ＆離脱 / <kbd>RT</kbd><kbd>RB</kbd>ワイヤー / <kbd>LT</kbd>巻取 / <kbd>LB</kbd>伸ばす / <kbd>Menu</kbd>最適化</div>
   </div>
 
   <button id="vr-btn" type="button" class="vr-fallback">Meta Quest VR 接続ガイド</button>
